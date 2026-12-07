@@ -129,18 +129,23 @@
     railButtons.push(b);
   });
 
+  var activeCount = 0;
   var io = new IntersectionObserver(function (entries) {
     entries.forEach(function (en) {
       var scene = en.target.closest(".scene");
       if (!scene) return;
+      var was = scene.classList.contains("is-active");
       if (en.isIntersecting) {
         scene.classList.add("is-active");
         var idx = Number(scene.dataset.index);
         railButtons.forEach(function (b, j) { b.classList.toggle("is-on", j === idx); });
+        if (!was) activeCount++;
       } else {
         scene.classList.remove("is-active");
+        if (was) activeCount = Math.max(0, activeCount - 1);
       }
     });
+    rail.classList.toggle("is-visible", activeCount > 0);
   }, { threshold: 0.45, rootMargin: "-5% 0px -5% 0px" });
   scenes.forEach(function (s) { io.observe(s.section.querySelector('.scene-inner')); });
 
